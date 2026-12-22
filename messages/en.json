@@ -128,7 +128,22 @@
     "removeRepo": "Remove repository",
     "viewRepoAnalysis": "View Details",
     "longestGapZero": "Not a single day off",
-    "longestGapFullYear": "Took the whole year off"
+    "longestGapFullYear": "Took the whole year off",
+    "mostActiveDayClue": "Main repo {repo}",
+    "dayDetailBadge": "Peak of the year",
+    "dayDetailCommits": "{count} commits",
+    "dayDetailPullRequests": "{count} PRs",
+    "dayDetailReviews": "{count} reviews",
+    "dayDetailIssues": "{count} issues",
+    "dayItemPullRequest": "PR",
+    "dayItemReview": "Review",
+    "dayItemIssue": "Issue",
+    "dayDetailUnattributed": "The other {count} contributions were private or have no details",
+    "dayDetailPublicOnly": "Public contributions only",
+    "dayDetailFailed": "Failed to load this day's details",
+    "dayDetailRetry": "Retry",
+    "dayDetailEmpty": "No details to show for this day",
+    "dayDetailViewOnGitHub": "View this day on GitHub"
   },
   "aiReport": {
     "title": "AI Wrapped",

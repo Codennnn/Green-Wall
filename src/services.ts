@@ -2,6 +2,9 @@ import { getCurrentYear } from '~/helpers'
 import type {
   ContributionBasic,
   ContributionCalendar,
+  ContributionDayDetails,
+  ContributionDayItem,
+  ContributionDayRepo,
   ContributionYear,
   GitHubApiJson,
   GitHubContributionCalendar,
@@ -198,6 +201,305 @@ export async function fetchContributionsCollection(
     = resJson.data.user.contributionsCollection.contributionCalendar
 
   return { ...contributionCalendar, year }
+}
+
+interface FetchContributionDayDetailsParams {
+  username: GitHubUsername
+  /** 目标日期，格式 YYYY-MM-DD */
+  date: string
+}
+
+interface ContributionDayRepoConnection {
+  repository: {
+    nameWithOwner: string
+    url: string
+  }
+  contributions: {
+    totalCount: number
+  }
+}
+
+interface ContributionDayDetailsResponse {
+  user: {
+    contributionsCollection: {
+      commitContributionsByRepository: ContributionDayRepoConnection[]
+      pullRequestContributionsByRepository: ContributionDayRepoConnection[]
+      pullRequestReviewContributionsByRepository: ContributionDayRepoConnection[]
+      issueContributionsByRepository: ContributionDayRepoConnection[]
+      pullRequestContributions: {
+        nodes: ({
+          pullRequest: {
+            number: number
+            title: string
+            url: string
+            repository: {
+              nameWithOwner: string
+            }
+          }
+        } | null)[]
+      }
+      issueContributions: {
+        nodes: ({
+          issue: {
+            number: number
+            title: string
+            url: string
+            repository: {
+              nameWithOwner: string
+            }
+          }
+        } | null)[]
+      }
+      pullRequestReviewContributions: {
+        nodes: ({
+          pullRequestReview: {
+            pullRequest: {
+              number: number
+              title: string
+              url: string
+              repository: {
+                nameWithOwner: string
+              }
+            }
+          }
+        } | null)[]
+      }
+    }
+  } | null
+}
+
+/**
+ * 获取用户在指定自然日的贡献明细
+ *
+ * 功能说明：
+ * - 按仓库聚合提交、PR、评审、Issue 的数量
+ * - 附带当天 PR / Issue / Review 的标题与链接，作为回忆线索
+ * - 日期边界与年度查询保持一致，使用 UTC 日界
+ */
+export async function fetchContributionDayDetails(
+  params: FetchContributionDayDetailsParams,
+  options?: ServiceOptions,
+): Promise<ContributionDayDetails> {
+  const { username, date } = params
+  const token = getAccessToken(options)
+
+  const from = `${date}T00:00:00Z`
+  const to = `${date}T23:59:59Z`
+
+  const query = `
+    query($username: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $username) {
+        contributionsCollection(from: $from, to: $to) {
+          commitContributionsByRepository(maxRepositories: 100) {
+            repository {
+              nameWithOwner
+              url
+            }
+            contributions {
+              totalCount
+            }
+          }
+          pullRequestContributionsByRepository(maxRepositories: 100) {
+            repository {
+              nameWithOwner
+              url
+            }
+            contributions {
+              totalCount
+            }
+          }
+          pullRequestReviewContributionsByRepository(maxRepositories: 100) {
+            repository {
+              nameWithOwner
+              url
+            }
+            contributions {
+              totalCount
+            }
+          }
+          issueContributionsByRepository(maxRepositories: 100) {
+            repository {
+              nameWithOwner
+              url
+            }
+            contributions {
+              totalCount
+            }
+          }
+          pullRequestContributions(first: 20) {
+            nodes {
+              pullRequest {
+                number
+                title
+                url
+                repository {
+                  nameWithOwner
+                }
+              }
+            }
+          }
+          issueContributions(first: 20) {
+            nodes {
+              issue {
+                number
+                title
+                url
+                repository {
+                  nameWithOwner
+                }
+              }
+            }
+          }
+          pullRequestReviewContributions(first: 20) {
+            nodes {
+              pullRequestReview {
+                pullRequest {
+                  number
+                  title
+                  url
+                  repository {
+                    nameWithOwner
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  `
+
+  const res = await fetch(GQL_API_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ query, variables: { username, from, to } }),
+  })
+
+  if (!res.ok) {
+    throw new Error(`fetch error: ${res.statusText}.`)
+  }
+
+  const resJson
+    = (await res.json()) as GitHubApiJson<ContributionDayDetailsResponse>
+
+  if (resJson.errors) {
+    throw new Error(
+      getGitHubApiErrorMessage(
+        resJson,
+        'Failed to fetch contribution day details',
+      ),
+    )
+  }
+
+  const collection = resJson.data?.user?.contributionsCollection
+
+  if (!collection) {
+    throw new Error(resJson.message ?? 'User not found')
+  }
+
+  const repoMap = new Map<string, ContributionDayRepo>()
+
+  const mergeCounts = (
+    connections: ContributionDayRepoConnection[],
+    field: 'commits' | 'pullRequests' | 'reviews' | 'issues',
+  ) => {
+    for (const item of connections) {
+      const { repository, contributions } = item
+      const existing = repoMap.get(repository.url)
+
+      if (existing) {
+        existing[field] += contributions.totalCount
+      }
+      else {
+        repoMap.set(repository.url, {
+          nameWithOwner: repository.nameWithOwner,
+          url: repository.url,
+          commits: field === 'commits' ? contributions.totalCount : 0,
+          pullRequests:
+            field === 'pullRequests' ? contributions.totalCount : 0,
+          reviews: field === 'reviews' ? contributions.totalCount : 0,
+          issues: field === 'issues' ? contributions.totalCount : 0,
+        })
+      }
+    }
+  }
+
+  mergeCounts(collection.commitContributionsByRepository, 'commits')
+  mergeCounts(
+    collection.pullRequestContributionsByRepository,
+    'pullRequests',
+  )
+  mergeCounts(
+    collection.pullRequestReviewContributionsByRepository,
+    'reviews',
+  )
+  mergeCounts(collection.issueContributionsByRepository, 'issues')
+
+  const repos = Array.from(repoMap.values()).sort((a, b) => {
+    const totalA = a.commits + a.pullRequests + a.reviews + a.issues
+    const totalB = b.commits + b.pullRequests + b.reviews + b.issues
+
+    if (totalB !== totalA) {
+      return totalB - totalA
+    }
+
+    return a.nameWithOwner.localeCompare(b.nameWithOwner)
+  })
+
+  const items: ContributionDayItem[] = []
+
+  for (const node of collection.pullRequestContributions.nodes) {
+    if (!node) {
+      continue
+    }
+
+    const { pullRequest } = node
+
+    items.push({
+      type: 'pullRequest',
+      number: pullRequest.number,
+      title: pullRequest.title,
+      url: pullRequest.url,
+      repository: pullRequest.repository.nameWithOwner,
+    })
+  }
+
+  for (const node of collection.issueContributions.nodes) {
+    if (!node) {
+      continue
+    }
+
+    const { issue } = node
+
+    items.push({
+      type: 'issue',
+      number: issue.number,
+      title: issue.title,
+      url: issue.url,
+      repository: issue.repository.nameWithOwner,
+    })
+  }
+
+  for (const node of collection.pullRequestReviewContributions.nodes) {
+    if (!node) {
+      continue
+    }
+
+    const { pullRequest } = node.pullRequestReview
+
+    items.push({
+      type: 'review',
+      number: pullRequest.number,
+      title: pullRequest.title,
+      url: pullRequest.url,
+      repository: pullRequest.repository.nameWithOwner,
+    })
+  }
+
+  return { date, repos, items }
 }
 
 interface FetchReposCreatedInYearParams {

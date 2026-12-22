@@ -128,7 +128,22 @@
     "removeRepo": "リポジトリを削除",
     "viewRepoAnalysis": "詳細",
     "longestGapZero": "年間無休、コード三昧",
-    "longestGapFullYear": "長い休暇を取りました"
+    "longestGapFullYear": "長い休暇を取りました",
+    "mostActiveDayClue": "主なリポジトリ {repo}",
+    "dayDetailBadge": "年間トップ",
+    "dayDetailCommits": "{count} コミット",
+    "dayDetailPullRequests": "{count} PR",
+    "dayDetailReviews": "{count} レビュー",
+    "dayDetailIssues": "{count} Issue",
+    "dayItemPullRequest": "PR",
+    "dayItemReview": "レビュー",
+    "dayItemIssue": "Issue",
+    "dayDetailUnattributed": "残り {count} 件は非公開または詳細未提供の貢献です",
+    "dayDetailPublicOnly": "公開されている貢献のみ表示",
+    "dayDetailFailed": "この日の詳細の読み込みに失敗しました",
+    "dayDetailRetry": "再試行",
+    "dayDetailEmpty": "この日に表示できる詳細はありません",
+    "dayDetailViewOnGitHub": "GitHub でこの日を見る"
   },
   "aiReport": {
     "title": "AI 年間レビュー",

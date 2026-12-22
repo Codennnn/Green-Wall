@@ -9,6 +9,7 @@ import {
 import type { ApiError } from '~/lib/api-client'
 import {
   fetchContributionData,
+  fetchContributionDayDetails,
   fetchIssuesInYear,
   fetchRepoAnalysis,
   fetchRepoInteractionsInYear,
@@ -17,6 +18,7 @@ import {
 } from '~/services/api'
 import type {
   ContributionApiResponse,
+  ContributionDayDetailsApiResponse,
   ContributionYear,
   DataAccessOptions,
   GitHubUsername,
@@ -58,6 +60,32 @@ export function useContributionQuery(
     queryFn: () =>
       fetchContributionData(username, years, statistics, accessOptions),
     enabled: resolveEnabled(username.length > 0, options?.enabled),
+  })
+}
+
+/**
+ * 获取用户在某一天的贡献明细
+ */
+export function useContributionDayQuery(
+  username: GitHubUsername,
+  date: string | undefined,
+  accessOptions?: DataAccessOptions,
+  options?: Omit<
+    UseQueryOptions<ContributionDayDetailsApiResponse, ApiError>,
+    'queryKey' | 'queryFn'
+  >,
+) {
+  const targetDate = date ?? ''
+
+  return useQuery({
+    ...options,
+    queryKey: queryKeys.contributionDay(username, targetDate, accessOptions),
+    queryFn: () =>
+      fetchContributionDayDetails(username, targetDate, accessOptions),
+    enabled: resolveEnabled(
+      username.length > 0 && targetDate.length > 0,
+      options?.enabled,
+    ),
   })
 }
 

@@ -4,7 +4,6 @@ import { useEvent } from 'react-use-event-hook'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
-  ArrowBigUpDashIcon,
   CalendarArrowUpIcon,
   CalendarDaysIcon,
   CalendarMinus2Icon,
@@ -54,6 +53,7 @@ import type {
 import { MonthlyCommitChart } from './charts/MonthlyCommitChart'
 import { WeeklyCommitChart } from './charts/WeeklyCommitChart'
 import { AiYearlyReportCard } from './AiYearlyReportCard'
+import { MostActiveDayCard } from './MostActiveDayCard'
 import { ReposCard } from './ReposCard'
 import { StatCardWithPopover } from './StatCardWithPopover'
 import { TopLanguagesCard } from './TopLanguagesCard'
@@ -243,12 +243,34 @@ export function GraphBlock() {
   const [highlightOptions, setHighlightOptions] = useState<
     GraphHighlightOptions | undefined
   >(undefined)
+  const [isMostActiveDayOpen, setIsMostActiveDayOpen] = useState(false)
+  const [isMostActiveDayHovered, setIsMostActiveDayHovered] = useState(false)
+
+  const handleMostActiveDayOpenChange = useEvent((open: boolean) => {
+    setIsMostActiveDayOpen(open)
+
+    if (!open) {
+      setIsMostActiveDayHovered(false)
+    }
+  })
+
+  // 悬停或浮层打开期间高亮最活跃的那一天，避免鼠标移入浮层后高亮丢失
+  const isMostActiveDayHighlighted
+    = Boolean(statistics?.maxContributionsDate)
+      && (isMostActiveDayHovered || isMostActiveDayOpen)
+  const activeHighlightMode: GraphHighlightMode = isMostActiveDayHighlighted
+    ? 'specificDate'
+    : highlightMode
+  const activeHighlightOptions: GraphHighlightOptions | undefined
+    = isMostActiveDayHighlighted && statistics?.maxContributionsDate
+      ? { specificDate: statistics.maxContributionsDate }
+      : highlightOptions
 
   useSyncGraphData(contributionData)
 
   const isLoading = isSessionPending || contributionLoading
 
-  const { formatDate, formatMonth, formatDateRange } = useDateFormatters()
+  const { formatMonth, formatDateRange } = useDateFormatters()
 
   const reportContainerRef = useRef<HTMLDivElement>(null)
 
@@ -337,8 +359,8 @@ export function GraphBlock() {
               )
             : (
                 <ContributionsGraph
-                  highlightMode={highlightMode}
-                  highlightOptions={highlightOptions}
+                  highlightMode={activeHighlightMode}
+                  highlightOptions={activeHighlightOptions}
                   mockupClassName="h-full"
                   mockupWrapperClassName="p-grid-item h-full"
                   showInspect={false}
@@ -439,31 +461,21 @@ export function GraphBlock() {
         </StatCardWithPopover>
 
         {/* MARK: 最大贡献 */}
-        <div className="col-span-1 md:col-span-4 lg:col-span-4 lg:row-span-2">
-          <StatCard
-            icon={<ArrowBigUpDashIcon className={STAT_CARD_ICON_SIZE} />}
-            title={t('maxContributions')}
-            onMouseEnter={() => {
-              if (statistics?.maxContributionsDate) {
-                setHighlightMode('specificDate')
-                setHighlightOptions({
-                  specificDate: statistics.maxContributionsDate,
-                })
-              }
-            }}
-            onMouseLeave={handleClearHighlight}
-          >
-            <div className="pt-grid-item-sm p-grid-item">
-              <StatValue
-                large
-                isLoading={!statistics}
-                subValue={formatDate(statistics?.maxContributionsDate)}
-                unit={t('unitContributions')}
-                value={statistics?.maxContributionsInADay}
-              />
-            </div>
-          </StatCard>
-        </div>
+        <MostActiveDayCard
+          accessOptions={dataAccessOptions}
+          className="col-span-1 md:col-span-4 lg:col-span-4 lg:row-span-2"
+          count={statistics?.maxContributionsInADay}
+          date={statistics?.maxContributionsDate}
+          isLoading={!statistics}
+          username={githubUsername}
+          onMouseEnter={() => {
+            setIsMostActiveDayHovered(true)
+          }}
+          onMouseLeave={() => {
+            setIsMostActiveDayHovered(false)
+          }}
+          onOpenChange={handleMostActiveDayOpenChange}
+        />
 
         {/* MARK: 最长连续天数 */}
         <div className="col-span-1 md:col-span-4 lg:col-span-4 lg:row-span-2">

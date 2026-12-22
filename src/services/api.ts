@@ -2,6 +2,7 @@ import { eventTracker } from '~/lib/analytics'
 import { apiClient, ApiError } from '~/lib/api-client'
 import type {
   ContributionApiResponse,
+  ContributionDayDetailsApiResponse,
   ContributionYear,
   DataAccessOptions,
   GitHubUsername,
@@ -68,6 +69,30 @@ export async function fetchContributionData(
       data: response.data,
       meta: response.meta,
     }
+  }
+  catch (error) {
+    if (error instanceof ApiError) {
+      eventTracker.api.error(endpoint, error.status, error.errorType)
+    }
+
+    throw error
+  }
+}
+
+/**
+ * 获取用户在某一天的贡献明细
+ */
+export async function fetchContributionDayDetails(
+  username: GitHubUsername,
+  date: string,
+  accessOptions?: DataAccessOptions,
+): Promise<ContributionDayDetailsApiResponse> {
+  const endpoint = `/api/contribution/${username}/day`
+
+  try {
+    return await apiClient.get<ContributionDayDetailsApiResponse>(endpoint, {
+      params: applyDataAccessParams({ date }, accessOptions),
+    })
   }
   catch (error) {
     if (error instanceof ApiError) {
@@ -200,6 +225,19 @@ export const queryKeys = {
       username,
       ...(years ? [{ years }] : []),
       ...(statistics ? [{ statistics }] : []),
+      { access: getAccessCacheKey(accessOptions) },
+    ] as const,
+
+  // 单日贡献明细相关
+  contributionDay: (
+    username: GitHubUsername,
+    date: string,
+    accessOptions?: DataAccessOptions,
+  ) =>
+    [
+      'contributionDay',
+      username,
+      date,
       { access: getAccessCacheKey(accessOptions) },
     ] as const,
 

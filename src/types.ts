@@ -269,6 +269,45 @@ export type RepoInteractionsInYear = InferInput<
   typeof RepoInteractionsInYearSchema
 >
 
+/**
+ * 单日贡献明细里按仓库聚合的活动计数
+ */
+export interface ContributionDayRepo {
+  nameWithOwner: string
+  url: string
+  commits: number
+  pullRequests: number
+  reviews: number
+  issues: number
+}
+
+export type ContributionDayItemType = 'pullRequest' | 'review' | 'issue'
+
+/**
+ * 单日贡献明细里带标题、可跳转的条目（PR / Review / Issue）
+ */
+export interface ContributionDayItem {
+  type: ContributionDayItemType
+  number: number
+  title: string
+  url: string
+  /** 所属仓库的 nameWithOwner */
+  repository: string
+}
+
+/**
+ * 用户在某一天的贡献明细
+ */
+export interface ContributionDayDetails {
+  /** 日期，格式 YYYY-MM-DD */
+  date: string
+  repos: ContributionDayRepo[]
+  items: ContributionDayItem[]
+}
+
+export type ContributionDayDetailsApiResponse
+  = ApiResponseWithMeta<ContributionDayDetails>
+
 export interface ValuableStatistics {
   weekendContributions: number
   totalContributions: number

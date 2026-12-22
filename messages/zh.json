@@ -128,7 +128,22 @@
     "removeRepo": "移除仓库",
     "viewRepoAnalysis": "查看详情",
     "longestGapZero": "全年在线，代码不停",
-    "longestGapFullYear": "给自己放了个长假"
+    "longestGapFullYear": "给自己放了个长假",
+    "mostActiveDayClue": "主战场 {repo}",
+    "dayDetailBadge": "全年最高",
+    "dayDetailCommits": "{count} 次提交",
+    "dayDetailPullRequests": "{count} 个 PR",
+    "dayDetailReviews": "{count} 次评审",
+    "dayDetailIssues": "{count} 个 Issue",
+    "dayItemPullRequest": "PR",
+    "dayItemReview": "评审",
+    "dayItemIssue": "Issue",
+    "dayDetailUnattributed": "其余 {count} 次为私有或未提供明细的贡献",
+    "dayDetailPublicOnly": "仅展示公开贡献",
+    "dayDetailFailed": "加载当天明细失败",
+    "dayDetailRetry": "重试",
+    "dayDetailEmpty": "这一天没有可展示的明细",
+    "dayDetailViewOnGitHub": "在 GitHub 查看当天"
   },
   "aiReport": {
     "title": "AI 年度总结",
