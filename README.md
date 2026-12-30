@@ -39,6 +39,10 @@ To showcase a live preview of your contributions on your GitHub README or websit
 | `width`   | Set custom image width           | `number` | 1200          | `?width=800`    |
 | `height`  | Set custom image height          | `number` | 630           | `?height=400`   |
 
+Available themes: `Classic`, `Midnight`, `Sunset`, `Violet`, `GitHub`, `GitHubClassic`, `GitHubDark`, `Halloween`, `Teal`, `LeftPad`, `Dracula`, `Blue`, `Panda`, `Sunny`, `Pink`, `YlGnBu`, `SolarizedDark`, `SolarizedLight`.
+
+Themes from `GitHub` onwards are ported from [sallar/github-contributions-chart](https://github.com/sallar/github-contributions-chart) (MIT).
+
 **HTML**
 
 ```html

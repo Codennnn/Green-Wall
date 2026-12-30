@@ -23,6 +23,20 @@ export type Themes
     | 'Sunsetx'
     | 'Violet'
     | 'GreenWall'
+    | 'GitHub'
+    | 'GitHubClassic'
+    | 'GitHubDark'
+    | 'Halloween'
+    | 'Teal'
+    | 'LeftPad'
+    | 'Dracula'
+    | 'Blue'
+    | 'Panda'
+    | 'Sunny'
+    | 'Pink'
+    | 'YlGnBu'
+    | 'SolarizedDark'
+    | 'SolarizedLight'
 
 type GitHubProfileName = string
 
@@ -328,6 +342,8 @@ export interface ValuableStatistics {
 
 export interface ThemePreset {
   name: Themes
+  /** 展示名称，缺省时使用 name */
+  label?: string
   mode?: ColorScheme
   colorForeground: string
   colorBackground: string

@@ -10,6 +10,10 @@ export interface SettingPopupPosition {
   offsetY: number
 }
 
+/** 设置面板的近似高度，用于自动弹出时避免面板超出视口底部 */
+const SETTING_POPUP_HEIGHT = 420
+const VIEWPORT_MARGIN = 16
+
 function isSameSettingPopupPosition(
   current: SettingPopupPosition | undefined,
   next: SettingPopupPosition | undefined,
@@ -17,7 +21,7 @@ function isSameSettingPopupPosition(
   return current?.offsetX === next?.offsetX && current?.offsetY === next?.offsetY
 }
 
-export function useSettingPopup(graphWrapperId: string) {
+export function useSettingPopup(graphWrapperId: string, scrollTargetId: string) {
   const actionRef = useRef<HTMLDivElement | null>(null)
   const hasAutoOpenedRef = useRef(false)
   const autoOpenTimeoutRef = useRef<number | null>(null)
@@ -55,15 +59,11 @@ export function useSettingPopup(graphWrapperId: string) {
       return
     }
 
-    const offsetTop = node.getBoundingClientRect().top
+    const scrollTarget = document.getElementById(scrollTargetId) ?? node
 
-    if (offsetTop > 0) {
-      // When the graph appears, automatically scrolls to the position where the graph appears to avoid obscuring it.
-      document.body.scrollTo({
-        left: 0,
-        top: offsetTop,
-        behavior: 'smooth',
-      })
+    if (scrollTarget.getBoundingClientRect().top > 0) {
+      // When the graph appears, scroll to the theme picker so that both the picker and the graph are in view.
+      scrollTarget.scrollIntoView({ block: 'start', behavior: 'smooth' })
     }
 
     if (hasAutoOpenedRef.current) {
@@ -83,7 +83,10 @@ export function useSettingPopup(graphWrapperId: string) {
 
       updateSettingPopupPosition({
         offsetX: right + 20,
-        offsetY: top,
+        offsetY: Math.max(
+          VIEWPORT_MARGIN,
+          Math.min(top, window.innerHeight - SETTING_POPUP_HEIGHT - VIEWPORT_MARGIN),
+        ),
       })
 
       hasAutoOpenedRef.current = true

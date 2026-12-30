@@ -3,7 +3,6 @@ import { memo, type ReactNode, startTransition, useId, useOptimistic } from 'rea
 import { useTranslations } from 'next-intl'
 import { CircleHelpIcon } from 'lucide-react'
 
-import { ThemeSelector } from '~/components/ThemeSelector'
 import { Switch } from '~/components/ui/switch'
 import { Toggle, ToggleGroup } from '~/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip'
@@ -12,7 +11,7 @@ import { useData } from '~/DataContext'
 import { BlockShape, GraphSize, isBlockShape, isGraphSize } from '~/enums'
 import type { GraphSettingAction } from '~/hooks/useGraphSetting'
 import { eventTracker } from '~/lib/analytics'
-import type { GraphSettings, Themes } from '~/types'
+import type { GraphSettings } from '~/types'
 
 import { YearRangeSelect } from './YearRangeSelect'
 
@@ -179,19 +178,6 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
     )
   }
 
-  function handleThemeChange(theme: Themes) {
-    if (optimisticSettings.theme === theme) {
-      return
-    }
-
-    eventTracker.ui.theme.change(theme)
-    eventTracker.ui.settings.change('theme', theme)
-    commitSettingsChange(
-      { type: 'theme', payload: theme },
-      { theme },
-    )
-  }
-
   function handleYearRangeChange(yearRange: NonNullable<GraphSettings['yearRange']>) {
     if (
       optimisticSettings.yearRange?.[0] === yearRange[0]
@@ -326,15 +312,6 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
             <TooltipContent>{t('shapeRound')}</TooltipContent>
           </Tooltip>
         </ToggleGroup>
-      </fieldset>
-
-      <fieldset className="flex-col items-start">
-        <label>{t('themes')}</label>
-        <ThemeSelector
-          className="mt-3 pl-1"
-          value={optimisticSettings.theme}
-          onChange={handleThemeChange}
-        />
       </fieldset>
     </div>
   )

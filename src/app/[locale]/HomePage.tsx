@@ -10,6 +10,7 @@ import { ErrorMessage } from '~/components/ErrorMessage'
 import { GraphActionBar } from '~/components/GraphActionBar'
 import { Loading } from '~/components/Loading/Loading'
 import { SearchForm } from '~/components/SearchForm'
+import { ThemeSetting } from '~/components/ThemeSetting'
 import { Separator } from '~/components/ui/separator'
 import { FamousUsersSection } from '~/components/UserDiscovery/FamousUsersSection'
 import { useRecentUsers } from '~/components/UserDiscovery/useRecentUsers'
@@ -36,6 +37,7 @@ export function HomePage() {
 
   const settingPopoverContentId = useId()
   const graphWrapperId = useId()
+  const themeSettingId = useId()
 
   const { graphData, setGraphData, dispatchSettings, settings } = useData()
 
@@ -57,7 +59,7 @@ export function HomePage() {
     closeSettingPopup,
     graphActionsRefCallback,
     handleSettingPopOut,
-  } = useSettingPopup(graphWrapperId)
+  } = useSettingPopup(graphWrapperId, themeSettingId)
 
   const {
     searchName,
@@ -190,6 +192,8 @@ export function HomePage() {
         }}
         onSubmit={handleSubmit}
       />
+
+      <ThemeSetting id={themeSettingId} />
 
       {renderContent()}
     </div>

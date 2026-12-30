@@ -121,7 +121,8 @@ function graphSettingReducer(
       return updateState(state, 'globalScale', payload)
 
     case 'reset':
-      return initialState
+      // 主题选择器常驻首页，切换用户时应保留已选主题
+      return { ...initialState, theme: state.theme }
 
     case 'replace':
       if (payload) {
