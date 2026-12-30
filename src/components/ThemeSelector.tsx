@@ -1,76 +1,68 @@
+import { type ReactNode, useId } from 'react'
+
 import { THEME_PRESETS } from '~/constants'
 import { cn } from '~/lib/utils'
 import type { ThemePreset, Themes } from '~/types'
 
 import { getThemeProperties } from './ThemeVariablesProvider'
 
-interface ThemeSelectorProps extends Omit<React.ComponentProps<'div'>, 'onChange'> {
+interface ThemeSelectorProps {
+  className?: string
+  legend: ReactNode
   value?: Themes
   onChange?: (theme: Themes) => void
 }
 
-interface ThemeOptionProps {
-  theme: ThemePreset
-  isSelected: boolean
-  onClick?: (themeName: Themes) => void
-}
-
-function ThemeOption({ theme, isSelected, onClick }: ThemeOptionProps) {
-  const themeProperties = getThemeProperties(theme)
-
-  function handleClick() {
-    onClick?.(theme.name)
-  }
-
+function ThemePreview({ theme }: { theme: ThemePreset }) {
   return (
-    <div
-      className={cn(
-        'h-15 w-full cursor-pointer overflow-hidden rounded-md transition-all duration-300',
-        'ring-2 ring-offset-0',
-        isSelected
-          ? 'ring-brand-400/70 ring-offset-2 ring-offset-background hover:ring-brand-500/80'
-          : 'ring-transparent hover:ring-muted-foreground/40 hover:ring-offset-1 hover:ring-offset-background hover:shadow-lg',
-      )}
-      style={themeProperties}
-      title={theme.name}
-      onClick={handleClick}
+    <span
+      aria-hidden="true"
+      className="size-7 shrink-0 overflow-hidden rounded-md outline -outline-offset-1 outline-border"
+      style={{
+        ...getThemeProperties(theme),
+        background: 'var(--theme-background-container)',
+      }}
     >
-      <div
-        className="flex size-full justify-center p-2.5 pb-0"
-        style={{ background: 'var(--theme-background-container)' }}
-      >
-        <div className="flex size-full items-center justify-center gap-2 overflow-hidden rounded-t-md border-dashed border-(--theme-border) bg-(--theme-background) p-4">
-          <span className="size-3 rounded bg-(--level-0)" />
-          <span className="size-3 rounded bg-(--level-1)" />
-          <span className="size-3 rounded bg-(--level-2)" />
-          <span className="size-3 rounded bg-(--level-3)" />
-        </div>
-      </div>
-    </div>
+      <span className="grid size-full grid-cols-2 gap-0.5 bg-(--theme-background) p-1">
+        <span className="rounded-[1px] bg-(--level-1)" />
+        <span className="rounded-[1px] bg-(--level-2)" />
+        <span className="rounded-[1px] bg-(--level-3)" />
+        <span className="rounded-[1px] bg-(--level-4)" />
+      </span>
+    </span>
   )
 }
 
-const selectableThemes = THEME_PRESETS.filter((theme) => theme.selectable !== false)
+const selectableThemes: ThemePreset[] = THEME_PRESETS.filter((theme) => theme.selectable !== false)
 
-export function ThemeSelector(props: ThemeSelectorProps) {
-  const { value, onChange, className, ...rest } = props
+export function ThemeSelector({ className, legend, value, onChange }: ThemeSelectorProps) {
+  const groupName = useId()
 
   return (
-    <div
-      {...rest}
-      className={cn(
-        'grid grid-cols-2 gap-3 w-full',
-        className,
-      )}
-    >
-      {selectableThemes.map((theme) => (
-        <ThemeOption
-          key={theme.name}
-          isSelected={value === theme.name}
-          theme={theme}
-          onClick={onChange}
-        />
-      ))}
-    </div>
+    <fieldset className={cn('w-full min-w-0', className)}>
+      <legend className="mb-1 text-sm font-medium">{legend}</legend>
+
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-x-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,11.5rem),1fr))]">
+        {selectableThemes.map((theme) => (
+          <label
+            key={theme.name}
+            className="flex min-h-11 min-w-0 lg:min-h-10 cursor-pointer items-center gap-2.5 text-sm"
+          >
+            <input
+              checked={value === theme.name}
+              className="size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-muted-foreground bg-background outline-offset-2 checked:border-5 checked:border-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600"
+              name={groupName}
+              type="radio"
+              value={theme.name}
+              onChange={() => {
+                onChange?.(theme.name)
+              }}
+            />
+            <ThemePreview theme={theme} />
+            <span className="min-w-0">{theme.label ?? theme.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

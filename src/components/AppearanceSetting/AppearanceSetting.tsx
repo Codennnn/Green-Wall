@@ -3,7 +3,6 @@ import { memo, type ReactNode, startTransition, useId, useOptimistic } from 'rea
 import { useTranslations } from 'next-intl'
 import { CircleHelpIcon } from 'lucide-react'
 
-import { ThemeSelector } from '~/components/ThemeSelector'
 import { Switch } from '~/components/ui/switch'
 import { Toggle, ToggleGroup } from '~/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui/tooltip'
@@ -12,7 +11,7 @@ import { useData } from '~/DataContext'
 import { BlockShape, GraphSize, isBlockShape, isGraphSize } from '~/enums'
 import type { GraphSettingAction } from '~/hooks/useGraphSetting'
 import { eventTracker } from '~/lib/analytics'
-import type { GraphSettings, Themes } from '~/types'
+import type { GraphSettings } from '~/types'
 
 import { YearRangeSelect } from './YearRangeSelect'
 
@@ -67,6 +66,7 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
     }),
   )
 
+  const reverseYearsId = useId()
   const daysLabelId = useId()
   const safariHeaderId = useId()
   const attributionId = useId()
@@ -77,6 +77,7 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
   const endYear = configuredEndYear ?? lastYear
   const size = optimisticSettings.size ?? DEFAULT_SIZE
   const blockShape = optimisticSettings.blockShape ?? DEFAULT_BLOCK_SHAPE
+  const reverseYears = optimisticSettings.reverseYears ?? false
   const daysLabel = optimisticSettings.daysLabel ?? false
   const showSafariHeader = optimisticSettings.showSafariHeader ?? true
   const showAttribution = optimisticSettings.showAttribution ?? true
@@ -94,7 +95,7 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
 
   function updateBooleanSetting(
     actionType: BooleanSettingAction['type'],
-    settingKey: 'daysLabel' | 'showSafariHeader' | 'showAttribution' | 'globalScale',
+    settingKey: 'reverseYears' | 'daysLabel' | 'showSafariHeader' | 'showAttribution' | 'globalScale',
     trackingKey: string,
     checked: boolean,
   ) {
@@ -107,6 +108,14 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
       { type: actionType, payload: checked } as BooleanSettingAction,
       { [settingKey]: checked },
     )
+  }
+
+  function handleReverseYearsChange(checked: boolean) {
+    if (reverseYears === checked) {
+      return
+    }
+
+    updateBooleanSetting('reverseYears', 'reverseYears', 'reverse_years', checked)
   }
 
   function handleDaysLabelChange(checked: boolean) {
@@ -169,19 +178,6 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
     )
   }
 
-  function handleThemeChange(theme: Themes) {
-    if (optimisticSettings.theme === theme) {
-      return
-    }
-
-    eventTracker.ui.theme.change(theme)
-    eventTracker.ui.settings.change('theme', theme)
-    commitSettingsChange(
-      { type: 'theme', payload: theme },
-      { theme },
-    )
-  }
-
   function handleYearRangeChange(yearRange: NonNullable<GraphSettings['yearRange']>) {
     if (
       optimisticSettings.yearRange?.[0] === yearRange[0]
@@ -208,6 +204,13 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
           onChange={handleYearRangeChange}
         />
       </fieldset>
+
+      <SettingSwitchField
+        checked={reverseYears}
+        id={reverseYearsId}
+        label={t('reverseYears')}
+        onCheckedChange={handleReverseYearsChange}
+      />
 
       <SettingSwitchField
         checked={daysLabel}
@@ -309,15 +312,6 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
             <TooltipContent>{t('shapeRound')}</TooltipContent>
           </Tooltip>
         </ToggleGroup>
-      </fieldset>
-
-      <fieldset className="flex-col items-start">
-        <label>{t('themes')}</label>
-        <ThemeSelector
-          className="mt-3 pl-1"
-          value={optimisticSettings.theme}
-          onChange={handleThemeChange}
-        />
       </fieldset>
     </div>
   )

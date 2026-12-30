@@ -15,6 +15,10 @@ export type GraphSettingAction
     payload: State['yearRange']
   }
   | {
+    type: 'reverseYears'
+    payload: State['reverseYears']
+  }
+  | {
     type: 'daysLabel'
     payload: State['daysLabel']
   }
@@ -52,6 +56,7 @@ const initialState: State = {
   size: DEFAULT_SIZE,
   theme: DEFAULT_THEME,
   blockShape: DEFAULT_BLOCK_SHAPE,
+  reverseYears: false,
   daysLabel: false,
   showAttribution: true,
   showSafariHeader: true,
@@ -94,6 +99,9 @@ function graphSettingReducer(
     case 'yearRange':
       return updateYearRange(state, payload)
 
+    case 'reverseYears':
+      return updateState(state, 'reverseYears', payload)
+
     case 'daysLabel':
       return updateState(state, 'daysLabel', payload)
 
@@ -113,7 +121,8 @@ function graphSettingReducer(
       return updateState(state, 'globalScale', payload)
 
     case 'reset':
-      return initialState
+      // 主题选择器常驻首页，切换用户时应保留已选主题
+      return { ...initialState, theme: state.theme }
 
     case 'replace':
       if (payload) {

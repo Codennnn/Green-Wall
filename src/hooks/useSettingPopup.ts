@@ -10,6 +10,11 @@ export interface SettingPopupPosition {
   offsetY: number
 }
 
+/** 设置面板的近似尺寸，用于自动弹出时避免超出视口 */
+const SETTING_POPUP_WIDTH = 314
+const SETTING_POPUP_HEIGHT = 420
+const VIEWPORT_MARGIN = 16
+
 function isSameSettingPopupPosition(
   current: SettingPopupPosition | undefined,
   next: SettingPopupPosition | undefined,
@@ -81,9 +86,20 @@ export function useSettingPopup(graphWrapperId: string) {
 
       const { top, right } = graphWrapperEle.getBoundingClientRect()
 
+      // 主题侧栏展开时图表会右移半个侧栏宽度，空间不足时抵消这段位移，避免面板被挤出视口
+      const appContainer = document.getElementById('app-container')
+      const sidebarShift = appContainer
+        ? Number.parseFloat(getComputedStyle(appContainer).paddingLeft) / 2
+        : 0
+      const preferredX = right + 20
+      const fittingX = window.innerWidth - SETTING_POPUP_WIDTH - VIEWPORT_MARGIN
+
       updateSettingPopupPosition({
-        offsetX: right + 20,
-        offsetY: top,
+        offsetX: Math.min(preferredX, Math.max(fittingX, preferredX - sidebarShift)),
+        offsetY: Math.max(
+          VIEWPORT_MARGIN,
+          Math.min(top, window.innerHeight - SETTING_POPUP_HEIGHT - VIEWPORT_MARGIN),
+        ),
       })
 
       hasAutoOpenedRef.current = true

@@ -42,6 +42,10 @@ export function ShareButton() {
         }
       }
 
+      if (settings.reverseYears) {
+        Url.searchParams.set('reverseYears', 'true')
+      }
+
       if (settings.size && settings.size !== DEFAULT_SIZE) {
         Url.searchParams.set('size', settings.size)
       }
@@ -114,6 +118,7 @@ export function ShareButton() {
                         size: settings.size,
                         theme: settings.theme,
                         yearRange: settings.yearRange,
+                        reverseYears: settings.reverseYears,
                         showSafariHeader: settings.showSafariHeader,
                         showAttribution: settings.showAttribution,
                       })
@@ -132,6 +137,7 @@ export function ShareButton() {
                         size: settings.size,
                         theme: settings.theme,
                         yearRange: settings.yearRange,
+                        reverseYears: settings.reverseYears,
                         showSafariHeader: settings.showSafariHeader,
                         showAttribution: settings.showAttribution,
                       })

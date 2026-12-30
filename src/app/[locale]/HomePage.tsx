@@ -10,6 +10,7 @@ import { ErrorMessage } from '~/components/ErrorMessage'
 import { GraphActionBar } from '~/components/GraphActionBar'
 import { Loading } from '~/components/Loading/Loading'
 import { SearchForm } from '~/components/SearchForm'
+import { ThemeSidebar } from '~/components/ThemeSidebar'
 import { Separator } from '~/components/ui/separator'
 import { FamousUsersSection } from '~/components/UserDiscovery/FamousUsersSection'
 import { useRecentUsers } from '~/components/UserDiscovery/useRecentUsers'
@@ -174,6 +175,8 @@ export function HomePage() {
 
   return (
     <div className="py-10 md:py-14">
+      <ThemeSidebar />
+
       <h1 className="text-center text-3xl font-bold md:mx-auto md:px-20 md:text-4xl md:leading-[1.2] lg:text-6xl">
         {t('title')}
       </h1>

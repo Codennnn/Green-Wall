@@ -403,13 +403,11 @@ export default function AnimationTestPage() {
               {/* 颜色主题 */}
               <Card className="py-4">
                 <CardPanel>
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium">颜色主题</Label>
-                    <ThemeSelector
-                      value={selectedTheme}
-                      onChange={handleThemeChange}
-                    />
-                  </div>
+                  <ThemeSelector
+                    legend="颜色主题"
+                    value={selectedTheme}
+                    onChange={handleThemeChange}
+                  />
                 </CardPanel>
               </Card>
 

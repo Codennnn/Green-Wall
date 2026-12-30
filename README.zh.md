@@ -39,6 +39,10 @@ _为你的 GitHub 贡献拍张快照 📸，然后分享出去！_
 | `width`  | 自定义图片宽度   | `number` | 1200      | `?width=800`    |
 | `height` | 自定义图片高度   | `number` | 630       | `?height=400`   |
 
+可用主题：`Classic`、`Midnight`、`Sunset`、`Violet`、`GitHub`、`GitHubClassic`、`GitHubDark`、`Halloween`、`Teal`、`LeftPad`、`Dracula`、`Blue`、`Panda`、`Sunny`、`Pink`、`YlGnBu`、`SolarizedDark`、`SolarizedLight`。
+
+`GitHub` 及其后的主题移植自 [sallar/github-contributions-chart](https://github.com/sallar/github-contributions-chart)（MIT）。
+
 **HTML**
 
 ```html

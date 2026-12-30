@@ -73,6 +73,7 @@
     "appearance": "偏好设置",
     "popOut": "弹出到浮窗",
     "yearRange": "年份范围",
+    "reverseYears": "从最早年份开始",
     "daysLabel": "显示星期",
     "safariHeader": "显示 Safari 顶栏",
     "attribution": "显示来源标注",
@@ -84,6 +85,8 @@
     "shapeSquare": "方形",
     "shapeRound": "圆形",
     "themes": "主题",
+    "showThemes": "展开主题栏",
+    "hideThemes": "收起主题栏",
     "sizeHint": "提示：也可以通过浏览器缩放来调整导出图片的尺寸。",
     "globalScale": "全局色阶",
     "globalScaleHint": "跨年使用统一的颜色比例尺。相同的贡献数在任何年份都会呈现相同的颜色深度。"

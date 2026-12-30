@@ -27,6 +27,7 @@ export function SharePage() {
     const start = query.get('start') ?? undefined
     const end = query.get('end') ?? undefined
     const size = query.get('size') ?? undefined
+    const reverseYears = query.get('reverseYears') === 'true'
     let theme = query.get('theme') ?? undefined
     theme = THEME_PRESETS.some((t) => t.name === theme) ? theme : DEFAULT_THEME
 
@@ -37,6 +38,7 @@ export function SharePage() {
 
     return {
       yearRange: [start, end] as GraphSettings['yearRange'],
+      reverseYears,
       size: isGraphSize(size) ? size : undefined,
       theme: theme as Themes | undefined,
       showSafariHeader,

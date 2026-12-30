@@ -95,6 +95,34 @@ export const DEFAULT_THEME: Themes = 'Classic'
 
 export const DEFAULT_BLOCK_SHAPE: BlockShape = BlockShape.Square
 
+interface PaletteThemeOptions extends Pick<ThemePreset, 'name' | 'label' | 'mode' | 'levelColors'> {
+  foreground: string
+  background: string
+}
+
+/**
+ * 由纯色调色板生成主题预设
+ *
+ * 来源调色板只定义了背景、文字和 5 个等级颜色，边框与外层容器等颜色在此统一推导。
+ */
+function createPaletteTheme({
+  foreground,
+  background,
+  levelColors,
+  ...rest
+}: PaletteThemeOptions): ThemePreset {
+  return {
+    ...rest,
+    colorForeground: foreground,
+    colorBackground: background,
+    colorSecondary: levelColors[0],
+    colorPrimary: levelColors[4],
+    colorBorder: `color-mix(in srgb, ${foreground} 16%, transparent)`,
+    colorBackgroundContainer: levelColors[0],
+    levelColors,
+  }
+}
+
 export const THEME_PRESETS = [
   {
     name: 'Classic',
@@ -178,4 +206,109 @@ export const THEME_PRESETS = [
     ],
     selectable: false,
   },
+  // 以下配色与顺序来自 sallar/github-contributions-chart（MIT）
+  createPaletteTheme({
+    name: 'GitHub',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
+  }),
+  createPaletteTheme({
+    name: 'GitHubClassic',
+    label: 'GitHub Classic',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#ebedf0', '#c6e48b', '#7bc96f', '#239a3b', '#196127'],
+  }),
+  createPaletteTheme({
+    name: 'GitHubDark',
+    label: 'GitHub Dark',
+    mode: ColorScheme.Dark,
+    foreground: '#ffffff',
+    background: '#101217',
+    levelColors: ['#161b22', '#003820', '#00602d', '#10983d', '#27d545'],
+  }),
+  createPaletteTheme({
+    name: 'Halloween',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#ebedf0', '#ffee4a', '#ffc501', '#fe9600', '#03001c'],
+  }),
+  createPaletteTheme({
+    name: 'Teal',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#ebedf0', '#7fffd4', '#76eec6', '#66cdaa', '#458b74'],
+  }),
+  createPaletteTheme({
+    name: 'LeftPad',
+    label: '@left_pad',
+    mode: ColorScheme.Dark,
+    foreground: '#ffffff',
+    background: '#000000',
+    levelColors: ['#2f2f2f', '#646464', '#a5a5a5', '#dddddd', '#f6f6f6'],
+  }),
+  createPaletteTheme({
+    name: 'Dracula',
+    mode: ColorScheme.Dark,
+    foreground: '#f8f8f2',
+    background: '#181818',
+    levelColors: ['#282a36', '#44475a', '#6272a4', '#bd93f9', '#ff79c6'],
+  }),
+  createPaletteTheme({
+    name: 'Blue',
+    mode: ColorScheme.Dark,
+    foreground: '#c0c0c0',
+    background: '#181818',
+    levelColors: ['#222222', '#263342', '#344e6c', '#416895', '#4f83bf'],
+  }),
+  createPaletteTheme({
+    name: 'Panda',
+    label: 'Panda 🐼',
+    mode: ColorScheme.Dark,
+    foreground: '#e6e6e6',
+    background: '#2b2c2f',
+    levelColors: ['#242526', '#34353b', '#6fc1ff', '#19f9d8', '#ff4b82'],
+  }),
+  createPaletteTheme({
+    name: 'Sunny',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#fff9ae', '#f8ed62', '#e9d700', '#dab600', '#a98600'],
+  }),
+  createPaletteTheme({
+    name: 'Pink',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#ebedf0', '#e48bdc', '#ca5bcc', '#a74aa8', '#61185f'],
+  }),
+  createPaletteTheme({
+    name: 'YlGnBu',
+    mode: ColorScheme.Light,
+    foreground: '#000000',
+    background: '#ffffff',
+    levelColors: ['#ebedf0', '#a1dab4', '#41b6c4', '#2c7fb8', '#253494'],
+  }),
+  createPaletteTheme({
+    name: 'SolarizedDark',
+    label: 'Solarized Dark',
+    mode: ColorScheme.Dark,
+    foreground: '#93a1a1',
+    background: '#002b36',
+    levelColors: ['#073642', '#268bd2', '#2aa198', '#b58900', '#d33682'],
+  }),
+  createPaletteTheme({
+    name: 'SolarizedLight',
+    label: 'Solarized Light',
+    mode: ColorScheme.Light,
+    foreground: '#586e75',
+    background: '#fdf6e3',
+    levelColors: ['#eee8d5', '#b58900', '#cb4b16', '#dc322f', '#6c71c4'],
+  }),
 ] satisfies ThemePreset[]
