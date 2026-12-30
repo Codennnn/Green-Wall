@@ -10,7 +10,8 @@ export interface SettingPopupPosition {
   offsetY: number
 }
 
-/** 设置面板的近似高度，用于自动弹出时避免面板超出视口底部 */
+/** 设置面板的近似尺寸，用于自动弹出时避免超出视口 */
+const SETTING_POPUP_WIDTH = 314
 const SETTING_POPUP_HEIGHT = 420
 const VIEWPORT_MARGIN = 16
 
@@ -21,7 +22,7 @@ function isSameSettingPopupPosition(
   return current?.offsetX === next?.offsetX && current?.offsetY === next?.offsetY
 }
 
-export function useSettingPopup(graphWrapperId: string, scrollTargetId: string) {
+export function useSettingPopup(graphWrapperId: string) {
   const actionRef = useRef<HTMLDivElement | null>(null)
   const hasAutoOpenedRef = useRef(false)
   const autoOpenTimeoutRef = useRef<number | null>(null)
@@ -59,11 +60,15 @@ export function useSettingPopup(graphWrapperId: string, scrollTargetId: string) 
       return
     }
 
-    const scrollTarget = document.getElementById(scrollTargetId) ?? node
+    const offsetTop = node.getBoundingClientRect().top
 
-    if (scrollTarget.getBoundingClientRect().top > 0) {
-      // When the graph appears, scroll to the theme picker so that both the picker and the graph are in view.
-      scrollTarget.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    if (offsetTop > 0) {
+      // When the graph appears, automatically scrolls to the position where the graph appears to avoid obscuring it.
+      document.body.scrollTo({
+        left: 0,
+        top: offsetTop,
+        behavior: 'smooth',
+      })
     }
 
     if (hasAutoOpenedRef.current) {
@@ -81,8 +86,16 @@ export function useSettingPopup(graphWrapperId: string, scrollTargetId: string) 
 
       const { top, right } = graphWrapperEle.getBoundingClientRect()
 
+      // 主题侧栏展开时图表会右移半个侧栏宽度，空间不足时抵消这段位移，避免面板被挤出视口
+      const appContainer = document.getElementById('app-container')
+      const sidebarShift = appContainer
+        ? Number.parseFloat(getComputedStyle(appContainer).paddingLeft) / 2
+        : 0
+      const preferredX = right + 20
+      const fittingX = window.innerWidth - SETTING_POPUP_WIDTH - VIEWPORT_MARGIN
+
       updateSettingPopupPosition({
-        offsetX: right + 20,
+        offsetX: Math.min(preferredX, Math.max(fittingX, preferredX - sidebarShift)),
         offsetY: Math.max(
           VIEWPORT_MARGIN,
           Math.min(top, window.innerHeight - SETTING_POPUP_HEIGHT - VIEWPORT_MARGIN),

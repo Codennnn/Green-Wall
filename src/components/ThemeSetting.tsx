@@ -7,7 +7,7 @@ import { useData } from '~/DataContext'
 import { eventTracker } from '~/lib/analytics'
 import type { Themes } from '~/types'
 
-export function ThemeSetting({ id }: { id?: string }) {
+export function ThemeSetting() {
   const t = useTranslations('settings')
   const { settings, dispatchSettings } = useData()
 
@@ -26,8 +26,6 @@ export function ThemeSetting({ id }: { id?: string }) {
 
   return (
     <ThemeSelector
-      className="mx-auto max-w-5xl scroll-mt-4"
-      id={id}
       legend={t('themes')}
       value={selectedTheme}
       onChange={handleThemeChange}

@@ -79,6 +79,7 @@
 }
 
 :root {
+  --theme-sidebar-width: 13rem;
   --min-content-width: 300px;
   --max-content-width: 1280px;
   --radius: 0.625rem;
@@ -277,5 +278,19 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* 停靠的主题侧栏占据左侧空间，页面内容整体让位，避免被遮挡 */
+@media (width >= 64rem) {
+  body:has(.theme-sidebar[data-docked-open='true']) [id='app-container'] {
+    padding-left: var(--theme-sidebar-width);
+  }
+}
+
+/* 全屏展开时锁定背景滚动；不放入 @layer，以便覆盖 body 上的 overflow 工具类 */
+@media (width < 64rem) {
+  body:has(.theme-sidebar[data-fullscreen-open='true']) {
+    overflow: hidden;
   }
 }
