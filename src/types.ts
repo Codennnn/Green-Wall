@@ -123,6 +123,8 @@ export type ContributionApiResponse = ApiResponseWithMeta<GraphData>
 
 export interface GraphSettings {
   yearRange?: [start_year: string | undefined, end_year: string | undefined]
+  /** Render years from earliest to latest instead of the default latest to earliest. */
+  reverseYears?: boolean
   daysLabel?: boolean
   showSafariHeader?: boolean
   showAttribution?: boolean

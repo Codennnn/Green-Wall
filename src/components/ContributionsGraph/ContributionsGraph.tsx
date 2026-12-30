@@ -236,6 +236,10 @@ function ContributionsGraphInner(
     lastYear,
     fallbackYearRange,
   )
+  // Calendars arrive latest first; copy before reversing to keep the shared data intact.
+  const orderedCalendars = settings.reverseYears
+    ? [...graphData.contributionCalendars].reverse()
+    : graphData.contributionCalendars
   const themeProperties = applyingTheme
     ? getThemeProperties(applyingTheme)
     : {}
@@ -272,7 +276,7 @@ function ContributionsGraphInner(
           </div>
 
           <div className="flex flex-col gap-y-6 p-6">
-            {graphData.contributionCalendars.map((calendar) => {
+            {orderedCalendars.map((calendar) => {
               const shouldDisplay = isCalendarVisible(
                 calendar.year,
                 visibleYearRange,

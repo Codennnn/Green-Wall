@@ -67,6 +67,7 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
     }),
   )
 
+  const reverseYearsId = useId()
   const daysLabelId = useId()
   const safariHeaderId = useId()
   const attributionId = useId()
@@ -77,6 +78,7 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
   const endYear = configuredEndYear ?? lastYear
   const size = optimisticSettings.size ?? DEFAULT_SIZE
   const blockShape = optimisticSettings.blockShape ?? DEFAULT_BLOCK_SHAPE
+  const reverseYears = optimisticSettings.reverseYears ?? false
   const daysLabel = optimisticSettings.daysLabel ?? false
   const showSafariHeader = optimisticSettings.showSafariHeader ?? true
   const showAttribution = optimisticSettings.showAttribution ?? true
@@ -94,7 +96,7 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
 
   function updateBooleanSetting(
     actionType: BooleanSettingAction['type'],
-    settingKey: 'daysLabel' | 'showSafariHeader' | 'showAttribution' | 'globalScale',
+    settingKey: 'reverseYears' | 'daysLabel' | 'showSafariHeader' | 'showAttribution' | 'globalScale',
     trackingKey: string,
     checked: boolean,
   ) {
@@ -107,6 +109,14 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
       { type: actionType, payload: checked } as BooleanSettingAction,
       { [settingKey]: checked },
     )
+  }
+
+  function handleReverseYearsChange(checked: boolean) {
+    if (reverseYears === checked) {
+      return
+    }
+
+    updateBooleanSetting('reverseYears', 'reverseYears', 'reverse_years', checked)
   }
 
   function handleDaysLabelChange(checked: boolean) {
@@ -208,6 +218,13 @@ export const AppearanceSetting = memo(function AppearanceSetting() {
           onChange={handleYearRangeChange}
         />
       </fieldset>
+
+      <SettingSwitchField
+        checked={reverseYears}
+        id={reverseYearsId}
+        label={t('reverseYears')}
+        onCheckedChange={handleReverseYearsChange}
+      />
 
       <SettingSwitchField
         checked={daysLabel}

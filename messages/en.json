@@ -73,6 +73,7 @@
     "appearance": "Appearance",
     "popOut": "Pop out",
     "yearRange": "Year Range",
+    "reverseYears": "Earliest year first",
     "daysLabel": "Show weekdays",
     "safariHeader": "Safari-style header bar",
     "attribution": "Attribution",

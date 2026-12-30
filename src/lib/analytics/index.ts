@@ -223,6 +223,7 @@ export const eventTracker = {
       size?: string
       theme?: string
       yearRange?: [start?: string, end?: string]
+      reverseYears?: boolean
       showSafariHeader?: boolean
       showAttribution?: boolean
     }) => {
@@ -230,6 +231,7 @@ export const eventTracker = {
         size: data?.size,
         theme: data?.theme,
         year_range: buildYearRangeString(data?.yearRange),
+        reverse_years: data?.reverseYears,
         show_safari_header: data?.showSafariHeader,
         show_attribution: data?.showAttribution,
       })
@@ -238,6 +240,7 @@ export const eventTracker = {
       size?: string
       theme?: string
       yearRange?: [start?: string, end?: string]
+      reverseYears?: boolean
       showSafariHeader?: boolean
       showAttribution?: boolean
     }) => {
@@ -245,6 +248,7 @@ export const eventTracker = {
         size: data?.size,
         theme: data?.theme,
         year_range: buildYearRangeString(data?.yearRange),
+        reverse_years: data?.reverseYears,
         show_safari_header: data?.showSafariHeader,
         show_attribution: data?.showAttribution,
       })

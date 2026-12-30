@@ -73,6 +73,7 @@
     "appearance": "偏好设置",
     "popOut": "弹出到浮窗",
     "yearRange": "年份范围",
+    "reverseYears": "从最早年份开始",
     "daysLabel": "显示星期",
     "safariHeader": "显示 Safari 顶栏",
     "attribution": "显示来源标注",
